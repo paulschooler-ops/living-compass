@@ -6,6 +6,8 @@
 //   BASEROW_URL       optional, default https://api.baserow.io
 //   ALLOWED_ORIGINS   optional, comma list, default https://leadershipduplicationsystem.com,https://www.leadershipduplicationsystem.com,https://living-compass.netlify.app
 //                     Netlify deploy previews of this site (https://deploy-preview-N--living-compass.netlify.app) are also allowed.
+//   MAKE_CONFIRM_WEBHOOK_URL  optional. A Make custom webhook that emails the participant their confirm link. If it is missing or fails, the submission is still saved.
+import { confirmSig } from "./lib/sig.mjs";
 const SOURCE_WEBSITE = 8535727;
 const FIELD_STATUS = 12899995; // Compass Check status (single select)
 const FIELD_DATE = 12900116; // Compass Check date (date)
@@ -104,6 +106,30 @@ export default async (req) => {
     console.error("baserow row with status failed", r.status, (await r.text()).slice(0, 300));
     r = await post(row);
     if (!r.ok) { console.error("baserow row failed", r.status, (await r.text()).slice(0, 300)); return json(502, { ok: false, error: "save" }); }
+  }
+
+  // Confirm step: build the signed confirm link and hand it to Make, which sends the email. Never lets a problem here lose the submission.
+  try {
+    const saved = await r.json();
+    const rowId = saved && saved.id;
+    const hook = process.env.MAKE_CONFIRM_WEBHOOK_URL;
+    if (!rowId) {
+      console.error("confirm: no row id in Baserow response");
+    } else if (!hook) {
+      console.error("confirm: MAKE_CONFIRM_WEBHOOK_URL not set; no confirm email queued");
+    } else {
+      const host = origin && PREVIEW_ORIGIN.test(origin) ? origin : "https://leadershipduplicationsystem.com";
+      const confirmUrl = `${host}/.netlify/functions/confirm?r=${rowId}&t=${confirmSig(token, rowId, email)}`;
+      const w = await fetch(hook, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ firstName: first.replace(/[<>&"'`]/g, ""), email, confirmUrl }), // firstName is shown inside an HTML email, so strip markup characters
+        signal: AbortSignal.timeout(6000),
+      });
+      if (!w.ok) console.error("confirm: make webhook failed", w.status);
+    }
+  } catch (e) {
+    console.error("confirm: make webhook error", e && e.message);
   }
   return json(200, { ok: true });
 };
