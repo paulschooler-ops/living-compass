@@ -1,21 +1,41 @@
-// Compass Seed Diagnostic -> Baserow (Schooler Ventures CRM > Contacts).
+// Compass Check Diagnostic -> Baserow (Schooler Ventures CRM > Contacts).
 // Netlify Function (v2). The Baserow token lives ONLY in Netlify env vars; nothing secret is in the page.
 // Env vars (set in Netlify > Site configuration > Environment variables):
 //   BASEROW_TOKEN     required. A Baserow *database token* with "create" permission on the Contacts table only.
 //   BASEROW_TABLE_ID  optional, default 1279234 (Contacts).
 //   BASEROW_URL       optional, default https://api.baserow.io
 //   ALLOWED_ORIGINS   optional, comma list, default https://leadershipduplicationsystem.com,https://www.leadershipduplicationsystem.com,https://living-compass.netlify.app
+//                     Netlify deploy previews of this site (https://deploy-preview-N--living-compass.netlify.app) are also allowed.
 const SOURCE_WEBSITE = 8535727;
+const FIELD_STATUS = 12899995; // Compass Check status (single select)
+const FIELD_DATE = 12900116; // Compass Check date (date)
+const STATUS_FINISHED = "Finished";
+const PREVIEW_ORIGIN = /^https:\/\/deploy-preview-\d+--living-compass\.netlify\.app$/;
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const clean = (v, n = 200) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n);
 const cleanLong = (v, n = 4000) => String(v ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, n);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const LETTERS = ["A", "B", "C", "D"];
+
+// Look up the "Finished" option id for Compass Check status. Returns a number, or null if it can't be read.
+async function findFinishedOptionId(base, table, token) {
+  try {
+    const r = await fetch(`${base}/api/database/fields/table/${encodeURIComponent(table)}/`, { headers: { Authorization: `Token ${token}` } });
+    if (!r.ok) return null;
+    const fields = await r.json();
+    const field = Array.isArray(fields) ? fields.find((f) => f.id === FIELD_STATUS) : null;
+    const option = field && Array.isArray(field.select_options) ? field.select_options.find((o) => o.value === STATUS_FINISHED) : null;
+    return option ? option.id : null;
+  } catch {
+    return null;
+  }
+}
 
 export default async (req) => {
   if (req.method !== "POST") return json(405, { ok: false, error: "method" });
   const allowed = (process.env.ALLOWED_ORIGINS || "https://leadershipduplicationsystem.com,https://www.leadershipduplicationsystem.com,https://living-compass.netlify.app").split(",").map((s) => s.trim());
   const origin = req.headers.get("origin");
-  if (origin && !allowed.includes(origin)) return json(403, { ok: false, error: "origin" });
+  if (origin && !allowed.includes(origin) && !PREVIEW_ORIGIN.test(origin)) return json(403, { ok: false, error: "origin" });
   const token = process.env.BASEROW_TOKEN;
   if (!token) return json(503, { ok: false, error: "not configured" });
   const base = (process.env.BASEROW_URL || "https://api.baserow.io").replace(/\/+$/, "");
@@ -23,34 +43,66 @@ export default async (req) => {
 
   let body;
   try { body = await req.json(); } catch { return json(400, { ok: false, error: "body" }); }
-  const name = clean(body.name);
+  const first = clean(body.firstName, 100);
+  const last = clean(body.lastName, 100);
   const email = clean(body.email).toLowerCase();
   const phone = clean(body.phone, 40).replace(/[^0-9+()\-. x]/g, "");
-  if (!name || !EMAIL.test(email) || phone.replace(/\D/g, "").length < 7) return json(400, { ok: false, error: "fields" });
+  if (!first || !last || !EMAIL.test(email)) return json(400, { ok: false, error: "fields" });
+  if (body.consent !== true) return json(400, { ok: false, error: "consent" });
 
-  const parts = String(name).split(/\s+/);
-  const first = parts[0] || "";
-  const last = parts.slice(1).join(" ");
-  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   const answers = Array.isArray(body.answers) ? body.answers : [];
-  const detail = answers.map((a) => `${clean(a.prompt, 120)}: ${clean((a.picked || []).join("; "), 400)}`).filter(Boolean).join("\n");
-  const seed = cleanLong(body.seed);
-  const notes = `Compass Seed Diagnostic, ${today}\n${seed}${detail ? `\n\n${detail}` : ""}`.slice(0, 4000);
+  if (answers.length !== 25) return json(400, { ok: false, error: "answers" });
+  for (const a of answers) {
+    if (!a || !LETTERS.includes(a.letter) || !clean(a.answer, 1000)) return json(400, { ok: false, error: "answers" });
+  }
+  const survey = body.survey && typeof body.survey === "object" ? body.survey : {};
+  const startingAnswer = clean(survey.startingPoint && survey.startingPoint.answer, 300);
+  const interest = Array.isArray(survey.interest) ? survey.interest : [];
+  if (!startingAnswer || interest.length !== 4 || interest.some((i) => !clean(i && i.answer, 40))) return json(400, { ok: false, error: "survey" });
+
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+  const lines = [`Compass Check Diagnostic, ${today}`, ""];
+  let section = "";
+  answers.forEach((a, i) => {
+    const sec = clean(a.section, 60);
+    if (sec && sec !== section) {
+      section = sec;
+      lines.push(`${section}`);
+    }
+    const text = clean(a.answer, 1000);
+    lines.push(`${i + 1}. ${clean(a.prompt, 200)}`);
+    lines.push(a.letter === "D" ? `   D) Other: ${text}` : `   ${a.letter}) ${text}`);
+  });
+  lines.push("", "Survey", `Where are you starting from? ${startingAnswer}`, "How interested are you in each of these?");
+  interest.forEach((i) => lines.push(`   ${clean(i.item, 120)}: ${clean(i.answer, 40)}`));
+  lines.push("", "Consent: yes");
+  const notes = lines.join("\n").slice(0, 12000);
+
   const row = {
     "First name": first,
-    "Last name": clean(last),
+    "Last name": last,
     "Email": email,
     "Phone": phone,
     "Source": SOURCE_WEBSITE,
     "Last contact date": today,
-    "Their note": cleanLong(body.words),
     "Notes": notes,
   };
-  const r = await fetch(`${base}/api/database/rows/table/${encodeURIComponent(table)}/?user_field_names=true`, {
+
+  const post = (fields) => fetch(`${base}/api/database/rows/table/${encodeURIComponent(table)}/?user_field_names=true`, {
     method: "POST",
     headers: { Authorization: `Token ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify(row),
+    body: JSON.stringify(fields),
   });
-  if (!r.ok) { console.error("baserow row failed", r.status, (await r.text()).slice(0, 300)); return json(502, { ok: false, error: "save" }); }
+
+  // Try with Compass Check status = Finished and the date first. If Baserow rejects those, save the row without them
+  // rather than losing the person's answers.
+  const optionId = await findFinishedOptionId(base, table, token);
+  const withStatus = { ...row, "Compass Check status": optionId ?? STATUS_FINISHED, "Compass Check date": today };
+  let r = await post(withStatus);
+  if (!r.ok) {
+    console.error("baserow row with status failed", r.status, (await r.text()).slice(0, 300));
+    r = await post(row);
+    if (!r.ok) { console.error("baserow row failed", r.status, (await r.text()).slice(0, 300)); return json(502, { ok: false, error: "save" }); }
+  }
   return json(200, { ok: true });
 };
