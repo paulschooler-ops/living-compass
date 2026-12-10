@@ -9,7 +9,7 @@
 const SOURCE_WEBSITE = 8535727;
 const FIELD_STATUS = 12899995; // Compass Check status (single select)
 const FIELD_DATE = 12900116; // Compass Check date (date)
-const STATUS_FINISHED = "Finished";
+const STATUS_SIGNED_UP = "Signed up"; // later steps move it to Confirmed, then Finished
 const PREVIEW_ORIGIN = /^https:\/\/deploy-preview-\d+--living-compass\.netlify\.app$/;
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const clean = (v, n = 200) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n);
@@ -17,14 +17,14 @@ const cleanLong = (v, n = 4000) => String(v ?? "").replace(/[\u0000-\u0008\u000b
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LETTERS = ["A", "B", "C", "D"];
 
-// Look up the "Finished" option id for Compass Check status. Returns a number, or null if it can't be read.
-async function findFinishedOptionId(base, table, token) {
+// Look up the "Signed up" option id for Compass Check status. Returns a number, or null if it can't be read.
+async function findStatusOptionId(base, table, token) {
   try {
     const r = await fetch(`${base}/api/database/fields/table/${encodeURIComponent(table)}/`, { headers: { Authorization: `Token ${token}` } });
     if (!r.ok) return null;
     const fields = await r.json();
     const field = Array.isArray(fields) ? fields.find((f) => f.id === FIELD_STATUS) : null;
-    const option = field && Array.isArray(field.select_options) ? field.select_options.find((o) => o.value === STATUS_FINISHED) : null;
+    const option = field && Array.isArray(field.select_options) ? field.select_options.find((o) => o.value === STATUS_SIGNED_UP) : null;
     return option ? option.id : null;
   } catch {
     return null;
@@ -86,6 +86,7 @@ export default async (req) => {
     "Source": SOURCE_WEBSITE,
     "Last contact date": today,
     "Notes": notes,
+    "Permission to email": true, // the required consent box covers emailing their summary and next steps
   };
 
   const post = (fields) => fetch(`${base}/api/database/rows/table/${encodeURIComponent(table)}/?user_field_names=true`, {
@@ -94,10 +95,10 @@ export default async (req) => {
     body: JSON.stringify(fields),
   });
 
-  // Try with Compass Check status = Finished and the date first. If Baserow rejects those, save the row without them
+  // Try with Compass Check status = Signed up and the date first. If Baserow rejects those, save the row without them
   // rather than losing the person's answers.
-  const optionId = await findFinishedOptionId(base, table, token);
-  const withStatus = { ...row, "Compass Check status": optionId ?? STATUS_FINISHED, "Compass Check date": today };
+  const optionId = await findStatusOptionId(base, table, token);
+  const withStatus = { ...row, "Compass Check status": optionId ?? STATUS_SIGNED_UP, "Compass Check date": today };
   let r = await post(withStatus);
   if (!r.ok) {
     console.error("baserow row with status failed", r.status, (await r.text()).slice(0, 300));

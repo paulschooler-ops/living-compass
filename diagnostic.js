@@ -310,7 +310,7 @@ if (root) {
       });
       const consentText = document.createElement("span");
       consentText.className = "text-base";
-      consentText.textContent = "I agree that my answers can be used to build my own brain and send me my summary.";
+      consentText.textContent = "I agree that my answers can be used to build my own brain, and that you can email me my summary and next steps.";
       consentWrap.append(box, consentText);
       body.append(consentWrap);
       const emailNote = document.createElement("p");
