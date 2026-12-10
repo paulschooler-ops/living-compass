@@ -121,8 +121,11 @@ if (root) {
     return true;
   };
 
+  // Phone is required: same rule the save function uses (at least 7 digits).
+  const phoneReady = () => contact.phone.replace(/\D/g, "").length >= 7;
+
   const contactReady = () =>
-    contact.first.trim() && contact.last.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim()) && contact.consent;
+    contact.first.trim() && contact.last.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim()) && phoneReady() && contact.consent;
 
   const canContinue = () => {
     if (step < QN) return questionReady(step);
@@ -144,7 +147,10 @@ if (root) {
       const body = document.createElement("p");
       body.className = "mt-4 text-lg text-muted";
       body.textContent = "You'll get an email with your summary and your own brain, built from your answers.";
-      card.append(heading, body);
+      const confirmNote = document.createElement("p");
+      confirmNote.className = "mt-4 text-lg font-medium text-ink";
+      confirmNote.textContent = "Check your inbox and confirm your email address so we can send you your brain.";
+      card.append(heading, body, confirmNote);
       root.append(card);
       return;
     }
@@ -258,12 +264,12 @@ if (root) {
         body.append(row);
       });
     } else {
-      body.append(label("Last step"), heading("Where should your summary go?"), hint("Your first name, last name, and email are needed. Phone is optional."));
+      body.append(label("Last step"), heading("Where should your summary go?"), hint("Your first name, last name, email, and phone are needed."));
       const fields = [
         ["First name", "text", "first", "given-name", true],
         ["Last name", "text", "last", "family-name", true],
         ["Email", "email", "email", "email", true],
-        ["Phone (optional)", "tel", "phone", "tel", false],
+        ["Phone", "tel", "phone", "tel", true],
       ];
       fields.forEach(([text, type, key, auto, required]) => {
         const wrap = document.createElement("label");
@@ -307,6 +313,10 @@ if (root) {
       consentText.textContent = "I agree that my answers can be used to build my own brain and send me my summary.";
       consentWrap.append(box, consentText);
       body.append(consentWrap);
+      const emailNote = document.createElement("p");
+      emailNote.className = "mt-6 text-base text-muted";
+      emailNote.textContent = "After you submit, we'll email you to confirm your address. Please confirm it so we can send you your brain.";
+      body.append(emailNote);
     }
     card.append(body);
 
@@ -336,7 +346,7 @@ if (root) {
           return;
         }
         if (!contactReady()) {
-          error.textContent = "Please add your first name, last name, a real email, and tick the box to agree.";
+          error.textContent = "Please add your first name, last name, a real email, a phone number, and tick the box to agree.";
           error.classList.remove("hidden");
           return;
         }

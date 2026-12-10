@@ -47,7 +47,7 @@ export default async (req) => {
   const last = clean(body.lastName, 100);
   const email = clean(body.email).toLowerCase();
   const phone = clean(body.phone, 40).replace(/[^0-9+()\-. x]/g, "");
-  if (!first || !last || !EMAIL.test(email)) return json(400, { ok: false, error: "fields" });
+  if (!first || !last || !EMAIL.test(email) || phone.replace(/\D/g, "").length < 7) return json(400, { ok: false, error: "fields" });
   if (body.consent !== true) return json(400, { ok: false, error: "consent" });
 
   const answers = Array.isArray(body.answers) ? body.answers : [];
