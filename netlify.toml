@@ -7,3 +7,9 @@
   from = "/story"
   to = "/story.html"
   status = 200
+
+# The embed page may be shown inside a pop-up on the Living Compass sales page. Only this one file gets this header.
+[[headers]]
+  for = "/compass-check-embed.html"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors https://livingcompass.schoolerventures.com"
