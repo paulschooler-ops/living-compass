@@ -1,0 +1,63 @@
+/* Only loaded by compass-check-embed.html (the Compass Check Diagnostic form shown in a pop-up on
+   livingcompass.schoolerventures.com). Matches the Living Compass colors: cream, forest green, copper, gold.
+   The shared stylesheet /assets/styles-CDGmD39O.css and the main page are not changed. */
+
+/* Recolor the shared theme tokens for this page only. */
+html:has(body.cc-embed){
+  --color-paper:#f5f1e8;
+  --color-cream:#fffdf9;
+  --color-ink:#253b2f;
+  --color-pine:#253b2f;
+  --color-muted:#4a5d52;
+  --color-line:rgba(37,59,47,.16);
+  --color-sun-deep:#9c5523;
+  --color-pine-soft:#2d5340;
+  --color-royal:#9c5523;
+  --color-foam:#faf7f1;
+}
+body.cc-embed{background:#f5f1e8;color:#253b2f}
+body.cc-embed ::selection{background:#e9a83a;color:#253b2f}
+
+/* Card */
+body.cc-embed #diagnostic > div{background:#fffdf9;border-color:rgba(37,59,47,.16);--tw-shadow-color:rgba(29,42,33,.10)}
+
+/* Section label above each question */
+body.cc-embed .text-sun-deep{color:#9c5523}
+body.cc-embed h3{color:#253b2f}
+
+/* Progress bar: gold */
+body.cc-embed .bg-line{background-color:rgba(37,59,47,.14)}
+body.cc-embed .bg-line > .bg-sun{background-color:#e9a83a}
+
+/* Answer choices: unselected */
+body.cc-embed #diagnostic button.border-line{background-color:#faf7f1;border-color:rgba(37,59,47,.18);color:#253b2f}
+body.cc-embed #diagnostic button.border-line:hover{border-color:#9c5523;background-color:#f5f1e8}
+/* Answer choices: selected (copper with cream text) */
+body.cc-embed #diagnostic button.bg-sun{background-color:#9c5523;border-color:#9c5523;color:#fffdf9}
+
+/* Inputs */
+body.cc-embed #diagnostic input[type=text],
+body.cc-embed #diagnostic input[type=email],
+body.cc-embed #diagnostic input[type=tel],
+body.cc-embed #diagnostic textarea{background-color:#faf7f1;border-color:rgba(37,59,47,.22);color:#253b2f}
+body.cc-embed #diagnostic input::placeholder,
+body.cc-embed #diagnostic textarea::placeholder{color:#4a5d52;opacity:.8}
+body.cc-embed #diagnostic input[type=checkbox]{accent-color:#9c5523}
+
+/* Continue / Submit button: copper */
+body.cc-embed #diagnostic button[data-next]{background-color:#9c5523;color:#fffdf9}
+body.cc-embed #diagnostic button[data-next]:hover:not(:disabled){background-color:#b5652c}
+body.cc-embed #diagnostic button[data-next]:disabled{background-color:#9c5523;color:#fffdf9}
+
+/* Back button */
+body.cc-embed #diagnostic button:not([data-next]):not(.border){color:#2d5340}
+
+/* Focus ring: gold */
+body.cc-embed :focus-visible{outline:3px solid #e9a83a;outline-offset:3px}
+body.cc-embed #diagnostic input:focus-visible,
+body.cc-embed #diagnostic textarea:focus-visible{outline-color:#9c5523}
+
+/* Security & privacy note at the top */
+body.cc-embed .cc-security-note{margin:0 0 1rem;padding:.7rem .95rem;border:1px solid rgba(37,59,47,.16);border-left:3px solid #e9a83a;border-radius:10px;background:#fffdf9;color:#4a5d52;font-size:.875rem;line-height:1.55}
+body.cc-embed .cc-security-note a{color:#82441c;text-decoration:underline;text-underline-offset:.18em}
+body.cc-embed .cc-security-note .cc-privacy-link{white-space:nowrap}
