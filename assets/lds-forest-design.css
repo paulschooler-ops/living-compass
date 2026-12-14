@@ -1,0 +1,34 @@
+/* Page-only palette; the existing shared stylesheet and embedded diagnostic are unchanged. */
+body.lds-forest {
+  --color-paper: #f5f1e8;
+  --color-cream: #fffaf0;
+  --color-ink: #1d2a21;
+  --color-muted: #4c5a4f;
+  --color-line: #d7ccba;
+  --color-sun: #e9a83a;
+  --color-sun-deep: #9c5523;
+  --color-pine: #253b2f;
+  --color-pine-soft: #2d5340;
+  --color-foam: #fffaf0;
+}
+/* Keep the existing diagnostic's colors and inherited background exactly as before. */
+body.lds-forest #check {
+  --color-paper: #f1f5f8;
+  --color-cream: #fff;
+  --color-ink: #002160;
+  --color-muted: #4d647c;
+  --color-line: #d5e2ee;
+  --color-sun: #f4c751;
+  --color-sun-deep: #07469a;
+  --color-pine: #002160;
+  --color-pine-soft: #07469a;
+  --color-foam: #f7fbff;
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+}
+body.lds-forest a.bg-sun:not(#check *),
+body.lds-forest button.bg-sun:not(#check *) {background-color:#9c5523;color:#fffaf0;}
+body.lds-forest a.bg-sun:hover:not(#check *),
+body.lds-forest button.bg-sun:hover:not(#check *) {background-color:#9c5523;color:#fff;}
+body.lds-forest a.bg-sun:focus-visible:not(#check *),
+body.lds-forest button.bg-sun:focus-visible:not(#check *) {outline:2px solid #e9a83a;outline-offset:3px;}
