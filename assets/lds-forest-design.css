@@ -11,21 +11,65 @@ body.lds-forest {
   --color-pine-soft: #2d5340;
   --color-foam: #fffaf0;
 }
-/* Keep the existing diagnostic's colors and inherited background exactly as before. */
+/* Mirror the sales-page pop-up palette for the inline presentation only. */
 body.lds-forest #check {
-  --color-paper: #f1f5f8;
-  --color-cream: #fff;
-  --color-ink: #002160;
-  --color-muted: #4d647c;
-  --color-line: #d5e2ee;
-  --color-sun: #f4c751;
-  --color-sun-deep: #07469a;
-  --color-pine: #002160;
-  --color-pine-soft: #07469a;
-  --color-foam: #f7fbff;
-  color: var(--color-ink);
-  background-color: var(--color-paper);
+  --color-paper:#f5f1e8;
+  --color-cream:#fffdf9;
+  --color-ink:#253b2f;
+  --color-pine:#253b2f;
+  --color-muted:#4a5d52;
+  --color-line:rgba(37,59,47,.16);
+  --color-sun-deep:#9c5523;
+  --color-pine-soft:#2d5340;
+  --color-royal:#9c5523;
+  --color-foam:#faf7f1;
+  background-color: #f5f1e8;
+  color: #253b2f;
 }
+body.lds-forest #check .cc-security-note + #diagnostic { margin-top: 1rem; }
+/* Card */
+body.lds-forest #check #diagnostic > div{background:#fffdf9;border-color:rgba(37,59,47,.16);--tw-shadow-color:rgba(29,42,33,.10)}
+
+/* Section label above each question */
+body.lds-forest #check .text-sun-deep{color:#9c5523}
+body.lds-forest #check h3{color:#253b2f}
+
+/* Progress bar: gold */
+body.lds-forest #check .bg-line{background-color:rgba(37,59,47,.14)}
+body.lds-forest #check .bg-line > .bg-sun{background-color:#e9a83a}
+
+/* Answer choices: unselected */
+body.lds-forest #check #diagnostic button.border-line{background-color:#faf7f1;border-color:rgba(37,59,47,.18);color:#253b2f}
+body.lds-forest #check #diagnostic button.border-line:hover{border-color:#9c5523;background-color:#f5f1e8}
+/* Answer choices: selected (copper with cream text) */
+body.lds-forest #check #diagnostic button.bg-sun{background-color:#9c5523;border-color:#9c5523;color:#fffdf9}
+
+/* Inputs */
+body.lds-forest #check #diagnostic input[type=text],
+body.lds-forest #check #diagnostic input[type=email],
+body.lds-forest #check #diagnostic input[type=tel],
+body.lds-forest #check #diagnostic textarea{background-color:#faf7f1;border-color:rgba(37,59,47,.22);color:#253b2f}
+body.lds-forest #check #diagnostic input::placeholder,
+body.lds-forest #check #diagnostic textarea::placeholder{color:#4a5d52;opacity:.8}
+body.lds-forest #check #diagnostic input[type=checkbox]{accent-color:#9c5523}
+
+/* Continue / Submit button: copper */
+body.lds-forest #check #diagnostic button[data-next]{background-color:#9c5523;color:#fffdf9}
+body.lds-forest #check #diagnostic button[data-next]:hover:not(:disabled){background-color:#b5652c}
+body.lds-forest #check #diagnostic button[data-next]:disabled{background-color:#9c5523;color:#fffdf9}
+
+/* Back button */
+body.lds-forest #check #diagnostic button:not([data-next]):not(.border){color:#2d5340}
+
+/* Focus ring: gold */
+body.lds-forest #check :focus-visible{outline:3px solid #e9a83a;outline-offset:3px}
+body.lds-forest #check #diagnostic input:focus-visible,
+body.lds-forest #check #diagnostic textarea:focus-visible{outline-color:#9c5523}
+
+/* Security & privacy note at the top */
+body.lds-forest #check .cc-security-note{margin:1.5rem 0 1rem;padding:.7rem .95rem;border:1px solid rgba(37,59,47,.16);border-left:3px solid #e9a83a;border-radius:10px;background:#fffdf9;color:#4a5d52;font-size:.875rem;line-height:1.55}
+body.lds-forest #check .cc-security-note a{color:#82441c;text-decoration:underline;text-underline-offset:.18em}
+body.lds-forest #check .cc-security-note .cc-privacy-link{white-space:nowrap}
 body.lds-forest a.bg-sun:not(#check *),
 body.lds-forest button.bg-sun:not(#check *) {background-color:#9c5523;color:#fffaf0;}
 body.lds-forest a.bg-sun:hover:not(#check *),
